@@ -4,9 +4,11 @@ import {
   LayoutDashboard, BriefcaseBusiness, Settings, Bell, Trash2, Pencil,
   X, ArrowUpRight
 } from 'lucide-react';
-import { load, save, newId } from './utils/storage';
-
-const stages = ['Applied', 'Screening', 'Interview Scheduled', 'Selected', 'Rejected'];
+import { load, save } from './utils/storage';
+import {
+  stages, validateCandidate, isDuplicateEmail, createCandidate,
+  updateStage, countByStage, filterCandidates
+} from './utils/candidates';
 const roles = ['Software Developer', 'Cloud Engineer', 'Technical Trainer', 'Testing Professional', 'DevOps Engineer', 'Other'];
 
 const demo = [
@@ -44,23 +46,15 @@ export default function App() {
     save(candidates);
   }, [candidates]);
 
-  const count = (status) => candidates.filter((candidate) => candidate.status === status).length;
+  const stageCounts = useMemo(() => countByStage(candidates), [candidates]);
+  const count = (status) => stageCounts[status] ?? 0;
 
   const filteredCandidates = useMemo(() => {
-    return candidates.filter((candidate) => {
-      const term = query.trim().toLowerCase();
-      const matchesSearch = !term || [
-        candidate.name, candidate.id, candidate.email, candidate.role, candidate.skills
-      ].some((value) => (value || '').toLowerCase().includes(term));
-
-      const matchesStatus = statusFilter === 'All statuses' || candidate.status === statusFilter;
-      const matchesRole = roleFilter === 'All roles' || candidate.role === roleFilter;
-      const matchesPage =
+    return filterCandidates(candidates, { query, status: statusFilter, role: roleFilter })
+      .filter((candidate) =>
         (page !== 'Interviews' || candidate.status === 'Interview Scheduled') &&
-        (page !== 'Hired' || candidate.status === 'Selected');
-
-      return matchesSearch && matchesStatus && matchesRole && matchesPage;
-    }).sort((a, b) => b.applied.localeCompare(a.applied));
+        (page !== 'Hired' || candidate.status === 'Selected'))
+      .sort((a, b) => b.applied.localeCompare(a.applied));
   }, [candidates, query, statusFilter, roleFilter, page]);
 
   function notify(message) {
@@ -83,12 +77,14 @@ export default function App() {
 
   function handleSubmit(event) {
     event.preventDefault();
+    const errors = validateCandidate(form);
+    if (errors.length) {
+      notify(errors[0]);
+      return;
+    }
     const email = form.email.trim().toLowerCase();
-    const duplicate = candidates.some(
-      (candidate) => candidate.email.toLowerCase() === email && candidate.id !== editing?.id
-    );
 
-    if (duplicate) {
+    if (isDuplicateEmail(candidates, email, editing?.id)) {
       notify('A candidate with this email is already registered.');
       return;
     }
@@ -99,13 +95,7 @@ export default function App() {
       ));
       notify('Candidate details updated.');
     } else {
-      const candidate = {
-        ...form,
-        email,
-        id: newId(),
-        status: 'Applied',
-        applied: new Date().toISOString().slice(0, 10)
-      };
+      const candidate = createCandidate(candidates, form);
       setCandidates((current) => [candidate, ...current]);
       notify('Candidate registered successfully.');
     }
@@ -113,9 +103,7 @@ export default function App() {
   }
 
   function updateStatus(id, nextStatus) {
-    setCandidates((current) => current.map((candidate) =>
-      candidate.id === id ? { ...candidate, status: nextStatus } : candidate
-    ));
+    setCandidates((current) => updateStage(current, id, nextStatus));
     notify('Recruitment stage updated.');
   }
 
