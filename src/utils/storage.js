@@ -1,0 +1,1 @@
+const KEY='talentflow_candidates_v1';export const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}};export const save=x=>localStorage.setItem(KEY,JSON.stringify(x));export const newId=()=>`TTG-${new Date().toISOString().slice(0,7).replace('-','')}-${Math.random().toString(36).slice(2,7).toUpperCase()}`;
