@@ -1,7 +1,7 @@
 // Pure recruitment logic (no React), so it can be unit tested.
 import { newId } from './storage.js';
 
-export const stages = ['Applied', 'Screening', 'Interview Scheduled', 'Selected', 'Rejected'];
+export const stages = ['New', 'Screening', 'Interview Scheduled', 'Selected', 'Rejected'];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
