@@ -6,7 +6,7 @@ yum update -y
 # Install packages
 yum install -y httpd nginx git
 
-# Configure Apache to run on port 8080
+# Configure Apache on port 8080
 sed -i 's/Listen 80/Listen 8080/' /etc/httpd/conf/httpd.conf
 
 # Start Apache
@@ -17,10 +17,10 @@ systemctl start httpd
 cd /tmp
 git clone https://github.com/vishvam05/Recruitment_portal_assignment.git
 
-# Copy files to web root
+# Copy files
 cp -r Recruitment_portal_assignment/* /var/www/html/
 
-# Configure Nginx reverse proxy
+# Configure Nginx Reverse Proxy
 cat > /etc/nginx/conf.d/booking.conf <<EOF
 server {
     listen 80;
@@ -42,5 +42,3 @@ systemctl restart nginx
 # Set permissions
 chown -R apache:apache /var/www/html
 chmod -R 755 /var/www/html
-
-echo "Deployment completed successfully" > /home/ec2-user/deployment.log
