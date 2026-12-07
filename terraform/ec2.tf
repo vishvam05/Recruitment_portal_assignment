@@ -1,5 +1,4 @@
 data "aws_ami" "amazon_linux" {
-
   most_recent = true
 
   owners = ["amazon"]
@@ -11,7 +10,6 @@ data "aws_ami" "amazon_linux" {
 }
 
 resource "aws_instance" "recruitment_server" {
-
   ami           = data.aws_ami.amazon_linux.id
   instance_type = var.instance_type
 
@@ -22,7 +20,6 @@ resource "aws_instance" "recruitment_server" {
   ]
 
   key_name = var.key_name
-
 
   tags = {
     Name = "recruitment_portal"
